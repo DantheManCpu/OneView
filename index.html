@@ -5,36 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>Once — a message that disappears after it's read</title>
+<meta name="theme-color" content="#5a12f0">
+<title>OneView: messages that disappear after one read</title>
+<link rel="icon" type="image/png" href="oneview_logo.png">
+<link rel="apple-touch-icon" href="oneview_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="bg" class="bg"></div>
+<header>
+  <a class="brand" href="./"><img src="oneview_logo.png" alt="" width="34" height="34" onerror="this.remove()">OneView</a>
+</header>
 <main>
   <!-- Sender -->
   <section id="compose" hidden>
     <h1>Send a message that can only be opened once.</h1>
-    <p class="lead">Write a note or attach a picture. You get a link. The first person to open it sees the message, then it's gone for good.</p>
+    <p class="lead">Write a note or attach a picture. You get a link, and the first person to open it sees the message. Then it's gone for good.</p>
     <label for="text">Message</label>
-    <textarea id="text" maxlength="1000" rows="5" placeholder="Type something private…"></textarea>
+    <textarea id="text" class="field" maxlength="1000" rows="5" placeholder="Type something private…"></textarea>
     <div class="row">
-      <label class="file" for="img">Attach an image</label>
+      <label class="btn ghost" for="img">Attach an image</label>
       <input id="img" type="file" accept="image/*" hidden>
       <span id="fname" class="muted"></span>
       <span id="count" class="muted right">0 / 1000</span>
     </div>
-    <button id="create" class="primary">Create one-time link</button>
+    <button id="create" class="btn primary">Create one-time link</button>
     <p id="err" class="err" role="alert"></p>
   </section>
 
   <section id="done" hidden>
     <h1>Your link is ready.</h1>
     <p class="lead">Send it to one person. Once they tap “View message,” it stops working.</p>
-    <input id="link" readonly>
-    <div class="row"><button id="copy" class="primary">Copy link</button><button id="again" class="ghost">Write another</button></div>
-    <p class="muted">The message is encrypted in your browser. The decryption key lives only in the link, so the server never sees what you wrote.</p>
+    <input id="link" class="field" readonly aria-label="One-time link">
+    <div class="row"><button id="copy" class="btn primary">Copy link</button><button id="again" class="btn ghost">Write another</button></div>
+    <label for="to">Or send it by email</label>
+    <div class="row nowrap">
+      <input id="to" class="field" type="email" placeholder="name@example.com" autocomplete="off">
+      <button id="mail" class="btn primary">Email link</button>
+    </div>
+    <p id="merr" class="err" role="alert"></p>
+    <p class="muted">The message is encrypted in your browser. The key lives only in the link, so the server never sees what you wrote.</p>
   </section>
 
   <!-- Recipient -->
@@ -42,7 +55,7 @@
     <div class="seal" aria-hidden="true"></div>
     <h1>You've received a private message.</h1>
     <p class="lead">It can be opened one time only. When you tap the button, it appears here and the link is destroyed.</p>
-    <button id="view" class="primary">View message</button>
+    <button id="view" class="btn primary">View message</button>
     <p id="gerr" class="err" role="alert"></p>
   </section>
 
@@ -50,13 +63,13 @@
     <div id="shield" class="shield">Window not in focus. Message hidden.</div>
     <div id="content" class="content"></div>
     <p class="muted">This message has been deleted from the server. Closing or reloading this page ends it.</p>
-    <button id="close" class="ghost">Close message</button>
+    <button id="close" class="btn ghost">Close message</button>
   </section>
 
   <section id="gone" hidden>
     <h1 id="gone-title">This link no longer works.</h1>
     <p class="lead" id="gone-msg">The message was already opened, or the link is incorrect.</p>
-    <button id="new" class="ghost">Send your own</button>
+    <button id="new" class="btn primary">Send your own</button>
   </section>
 </main>
 <script type="module" src="app.js"></script>
