@@ -1,17 +1,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, runTransaction, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyCrjGUXxn7RHb75DgpeXbFIyD6AWe98nAo",
-  authDomain: "oneview-a57b8.firebaseapp.com",
-  projectId: "oneview-a57b8",
-  storageBucket: "oneview-a57b8.firebasestorage.app",
-  messagingSenderId: "483573652756",
-  appId: "1:483573652756:web:47dd1d3dc8b78b84e93601"
-};
+import { firebaseConfig } from "./firebase-config.js";
+import { createGradientASCII } from "./gradient-ascii.js";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = id => document.getElementById(id);
 const show = id => { document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id); };
+createGradientASCII($("bg"));
 const MAX_IMG = 550000; // data-URL chars; keeps the encrypted doc under Firestore's 1 MB limit
 
 /* ---------- helpers ---------- */
@@ -72,7 +67,7 @@ $("create").addEventListener("click", async () => {
     const id = b64u(crypto.getRandomValues(new Uint8Array(16)));
     await setDoc(doc(db, "m", id), { c, iv, exp: Timestamp.fromMillis(Date.now() + 7 * 864e5) });
     $("link").value = `${location.origin}${location.pathname}#${id}.${k}`;
-    $("text").value = ""; $("img").value = ""; $("fname").textContent = ""; $("count").textContent = "0 / 1000"; image = null;
+    $("to").value = ""; $("merr").textContent = ""; $("text").value = ""; $("img").value = ""; $("fname").textContent = ""; $("count").textContent = "0 / 1000"; image = null;
     show("done");
   } catch (x) { $("err").textContent = "Couldn't create the link. Check your connection and try again."; console.error(x); }
   $("create").disabled = false;
@@ -81,6 +76,13 @@ $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("link").value); } catch { $("link").select(); document.execCommand("copy"); }
   $("copy").textContent = "Copied";
   setTimeout(() => $("copy").textContent = "Copy link", 1800);
+});
+$("mail").addEventListener("click", () => {
+  const to = $("to").value.trim();
+  if (!to || !$("to").checkValidity()) { $("merr").textContent = "Enter a valid email address."; return; }
+  $("merr").textContent = "";
+  const body = `Someone sent you a private message on OneView.\n\nIt can only be opened once, so open it when you're ready:\n${$("link").value}`;
+  location.href = `mailto:${to}?subject=${encodeURIComponent("A private message for you")}&body=${encodeURIComponent(body)}`;
 });
 $("again").addEventListener("click", () => show("compose"));
 $("new").addEventListener("click", () => { history.replaceState(null, "", location.pathname); show("compose"); });
