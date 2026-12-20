@@ -42,11 +42,9 @@
     <input id="link" class="field" readonly aria-label="One-time link">
     <div class="row"><button id="copy" class="btn primary">Copy link</button><button id="again" class="btn ghost">Write another</button></div>
     <label for="to">Or send it by email</label>
-    <div class="row nowrap"><input id="to" class="field" type="email" placeholder="name@example.com" autocomplete="off"></div>
-    <div class="row">
-      <button id="gmail" class="btn primary">Open in Gmail</button>
-      <button id="mail" class="btn ghost">Mail app</button>
-      <button id="share" class="btn ghost" hidden>Share…</button>
+    <div class="row nowrap">
+      <input id="to" class="field" type="email" placeholder="name@example.com" autocomplete="off">
+      <button id="mail" class="btn primary">Send email</button>
     </div>
     <p id="merr" class="err" role="alert"></p>
     <p class="muted">The message is encrypted in your browser. The key lives only in the link, so the server never sees what you wrote.</p>
