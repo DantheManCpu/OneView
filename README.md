@@ -63,3 +63,6 @@ The animated background is a vanilla-JS port of the GradientASCII component. Col
 - **Blank page:** open the browser console (F12). An error about `firebaseConfig` means `firebase-config.js` is missing `export` or isn't in the repo root. Wait a minute after committing, then hard-refresh (Ctrl+Shift+R).
 - **"Couldn't create the link":** check that the Firestore database exists and the rules above are published.
 - **No animated background:** the page still works on a solid violet background. Check that `gradient-ascii.js` is in the repo root.
+
+## Mobile viewing
+On phones and tablets, "View message" switches to a full-screen viewer (the browser's Fullscreen API, with a full-window overlay on iPhone Safari). The message shows only while a finger is held on the screen. Lifting the finger, switching apps or leaving full screen hides it, and leaving full screen closes the message for good. This is a deterrent, not a lock: websites cannot set the operating system's "block screenshots" flag, which only native apps can do.
