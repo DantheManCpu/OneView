@@ -88,10 +88,12 @@ $("again").addEventListener("click", () => show("compose"));
 $("new").addEventListener("click", () => { history.replaceState(null, "", location.pathname); show("compose"); });
 
 /* ---------- recipient ---------- */
-const gone = (title, msg) => { $("gone-title").textContent = title; $("gone-msg").textContent = msg; show("gone"); };
+const gone = (title, msg) => { immersive = false; exitFull(); $("gone-title").textContent = title; $("gone-msg").textContent = msg; show("gone"); };
 
 $("view").addEventListener("click", async () => {
   const [id, k] = location.hash.slice(1).split(".");
+  immersive = matchMedia("(pointer: coarse)").matches;
+  if (immersive) enterFull(); // must run inside the tap
   $("view").disabled = true; $("gerr").textContent = "";
   try {
     // Read and delete in one atomic transaction: only one viewer can ever succeed.
@@ -108,7 +110,7 @@ $("view").addEventListener("click", async () => {
   } catch (x) {
     console.error(x);
     $("gerr").textContent = "Something went wrong. Check your connection and try again.";
-    $("view").disabled = false;
+    immersive = false; exitFull(); $("view").disabled = false;
   }
 });
 
@@ -116,9 +118,21 @@ function render(m) {
   const box = $("content"); box.replaceChildren();
   if (m.text) { const d = document.createElement("div"); d.className = "msg"; d.textContent = m.text; box.append(d); }
   if (m.image) { const p = document.createElement("div"); p.className = "pic"; p.style.setProperty("--ar", m.ar || 1.33); p.style.backgroundImage = `url(${m.image})`; box.append(p); }
+  $("reveal").classList.toggle("full", immersive); document.body.classList.toggle("hold", immersive);
   show("reveal"); armProtection();
 }
-$("close").addEventListener("click", () => { $("content").replaceChildren(); disarm(); gone("Message closed.", "It's gone for good and can't be opened again."); });
+$("close").addEventListener("click", () => closeMsg());
+
+/* ---------- mobile immersive mode ---------- */
+let immersive = false;
+const root = document.documentElement;
+const enterFull = () => { try { (root.requestFullscreen || root.webkitRequestFullscreen)?.call(root, { navigationUI: "hide" })?.catch?.(() => {}); } catch {} };
+const exitFull = () => { try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} };
+const closeMsg = () => { $("content").replaceChildren(); disarm(); gone("Message closed.", "It's gone for good and can't be opened again."); };
+const hold = on => () => { if (immersive && !$("reveal").hidden) document.body.classList.toggle("touching", on); };
+$("reveal").addEventListener("pointerdown", hold(true));
+["pointerup", "pointercancel", "pointerleave", "touchend"].forEach(t => $("reveal").addEventListener(t, hold(false)));
+document.addEventListener("fullscreenchange", () => { if (immersive && !document.fullscreenElement && !$("reveal").hidden) closeMsg(); });
 
 /* ---------- deterrents (browsers can't truly block screenshots) ---------- */
 const block = e => { if ($("reveal").hidden) return; e.preventDefault(); };
@@ -142,6 +156,7 @@ function disarm() {
   ["contextmenu", "copy", "cut", "dragstart", "selectstart"].forEach(t => document.removeEventListener(t, block));
   document.removeEventListener("keydown", keys); document.removeEventListener("keyup", keys);
   window.removeEventListener("blur", veil); window.removeEventListener("focus", unveil);
+  document.body.classList.remove("hold", "touching");
   document.body.classList.remove("veiled");
 }
 
